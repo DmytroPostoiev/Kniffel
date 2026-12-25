@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#123f78">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Kniffel OCR</title>
+<title>Kniffel OCR – Spalten</title>
 <style>
 :root{--blue:#174d8b;--ink:#17263a;--muted:#66758a;--line:#d7e1ed;--bg:#f0f4f8;--card:#fff;--green:#16784b;--red:#b33a3a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -39,7 +39,7 @@ th:first-child,td:first-child{text-align:left;min-width:110px;font-weight:700;fo
 .total-row td{font-weight:800;background:#f4f8fc}
 .grand td{background:#e8f4ed;color:#145d3b}
 .winner{color:var(--green);font-weight:800}
-.photo-preview{display:none;margin-top:8px;max-width:100%;max-height:220px;object-fit:contain;border-radius:10px;border:1px solid var(--line)}
+.photo-preview{display:none;margin-top:8px;max-width:100%;max-height:200px;object-fit:contain;border-radius:10px;border:1px solid var(--line)}
 input[type=file]{display:none}
 .photo-label{display:inline-flex;align-items:center;gap:6px;background:#eaf1f9;color:var(--blue);border-radius:10px;padding:10px 12px;font-weight:700;cursor:pointer;font-size:13px}
 .badge{display:inline-block;background:#e8f4ed;color:#145d3b;padding:3px 8px;border-radius:99px;font-size:11px;font-weight:800}
@@ -49,7 +49,6 @@ input[type=file]{display:none}
 @media(max-width:380px){
   .score{width:46px;font-size:14px;padding:5px 1px}
   th:first-child,td:first-child{min-width:95px;font-size:10px}
-  th,td{padding:3px 2px}
 }
 </style>
 </head>
@@ -58,29 +57,27 @@ input[type=file]{display:none}
   <div style="display:flex;justify-content:space-between;align-items:center">
     <div>
       <h1>🎲 Kniffel OCR</h1>
-      <p>Foto → Erkennen → Korrigieren</p>
+      <p>Spalten → Spieler automatisch</p>
     </div>
-    <span class="badge">iPhone</span>
+    <span class="badge">besser</span>
   </div>
 </header>
 
 <main>
-  <!-- Foto + OCR -->
   <section class="panel">
     <h2 class="section-title">1. Foto machen</h2>
     <div class="row">
       <label class="photo-label" for="photoInput">📷 Foto aufnehmen</label>
       <input id="photoInput" type="file" accept="image/*" capture="environment">
-      <button class="secondary small" id="ocrBtn" style="display:none">🔍 Zahlen erkennen</button>
+      <button class="secondary small" id="ocrBtn" style="display:none">🔍 Spalten erkennen</button>
       <button class="secondary small" id="removePhoto" style="display:none">✕</button>
     </div>
     <div class="progress" id="progress"><div class="progress-bar" id="progressBar"></div></div>
     <div id="ocrStatus"></div>
     <img id="photoPreview" class="photo-preview" alt="Kniffelblatt">
-    <p class="hint">Tipp: Gute Beleuchtung + gerade fotografieren. Handschrift ist nie 100 % sicher – danach einfach korrigieren.</p>
+    <p class="hint">Am besten das Blatt gerade und hell fotografieren. Die Spalten (1. Spiel, 2. Spiel …) werden automatisch den Spielern zugeordnet.</p>
   </section>
 
-  <!-- Spieler -->
   <section class="panel">
     <h2 class="section-title">2. Spieler</h2>
     <div id="players" class="name-list"></div>
@@ -90,7 +87,6 @@ input[type=file]{display:none}
     </div>
   </section>
 
-  <!-- Tabelle (kompakt) -->
   <section class="panel">
     <h2 class="section-title">3. Punkte</h2>
     <div class="table-wrap">
@@ -101,20 +97,18 @@ input[type=file]{display:none}
     </div>
   </section>
 
-  <!-- Ergebnis -->
   <section class="panel">
     <h2 class="section-title">4. Ergebnis</h2>
     <div id="results"></div>
   </section>
 
-  <!-- Aktionen -->
   <section class="panel">
     <div class="row">
       <button class="secondary small" onclick="window.print()">🖨️</button>
       <button class="secondary small" id="exportBtn">⬇️ CSV</button>
       <button class="danger small" id="resetBtn">Neues Spiel</button>
     </div>
-    <p class="hint" style="margin-top:8px">Alles bleibt nur auf deinem iPhone. Nichts wird hochgeladen.</p>
+    <p class="hint" style="margin-top:8px">Alles bleibt nur auf deinem iPhone.</p>
   </section>
 </main>
 
@@ -143,8 +137,14 @@ const categories = [
   {id:'grand',name:'ENDSUMME',calc:true,strong:true}
 ];
 
-const defaultPlayers = [{name:'Spieler 1',scores:{}},{name:'Spieler 2',scores:{}}];
-let players = structuredClone(defaultPlayers);
+const fillableIds = ['ones','twos','threes','fours','fives','sixes',
+                     'threeKind','fourKind','fullHouse','smallStraight',
+                     'largeStraight','kniffel','chance'];
+
+let players = [
+  {name:'Spieler 1',scores:{}},
+  {name:'Spieler 2',scores:{}}
+];
 let photoData = '';
 let lastImage = null;
 
@@ -152,12 +152,12 @@ const $ = id => document.getElementById(id);
 
 function load(){
   try{
-    const d = JSON.parse(localStorage.getItem('kniffel-ocr-v1')||'null');
+    const d = JSON.parse(localStorage.getItem('kniffel-ocr-v2')||'null');
     if(d?.players?.length>=2){players=d.players;photoData=d.photo||'';}
   }catch(e){}
 }
 function save(){
-  try{localStorage.setItem('kniffel-ocr-v1',JSON.stringify({players,photo:photoData}));}catch(e){}
+  try{localStorage.setItem('kniffel-ocr-v2',JSON.stringify({players,photo:photoData}));}catch(e){}
 }
 function val(p,id){const n=Number(p.scores[id]);return Number.isFinite(n)?Math.max(0,n):0;}
 function totals(p){
@@ -169,7 +169,6 @@ function totals(p){
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 function render(){
-  // Spieler
   $('players').innerHTML='';
   players.forEach((p,i)=>{
     const div=document.createElement('div');div.className='player';
@@ -245,100 +244,165 @@ function renderResults(){
     </p>`;
 }
 
-/* ===== OCR ===== */
+/* ========== Bessere OCR mit Spalten-Erkennung ========== */
+function clusterColumns(words) {
+  // words = [{text, x, y, w, h, conf}, ...]
+  if (words.length < 3) return [];
+
+  // Nach x sortieren
+  const sorted = [...words].sort((a,b) => a.x - b.x);
+
+  // Einfaches Clustering: Gruppen von nahen x-Werten
+  const columns = [];
+  let current = [sorted[0]];
+  const threshold = 45; // Pixel – wie nah müssen Zahlen in einer Spalte sein
+
+  for (let i = 1; i < sorted.length; i++) {
+    const prev = current[current.length-1];
+    if (sorted[i].x - prev.x < threshold) {
+      current.push(sorted[i]);
+    } else {
+      columns.push(current);
+      current = [sorted[i]];
+    }
+  }
+  columns.push(current);
+
+  // Nur Spalten behalten, die genug Zahlen haben (mindestens 4)
+  return columns
+    .filter(col => col.length >= 4)
+    .map(col => col.sort((a,b) => a.y - b.y)); // innerhalb der Spalte von oben nach unten
+}
+
 async function runOCR(){
   if(!lastImage && !photoData) return;
-  const status=$('ocrStatus');
-  const prog=$('progress');
-  const bar=$('progressBar');
-  status.textContent='Erkenne Zahlen … (kann 10–30 Sek. dauern)';
-  prog.style.display='block';
-  bar.style.width='5%';
-  $('ocrBtn').disabled=true;
 
-  try{
-    const worker = await Tesseract.createWorker('deu',1,{
-      logger: m=>{
-        if(m.status==='recognizing text'){
-          const p=Math.round((m.progress||0)*100);
-          bar.style.width=p+'%';
-          status.textContent=`Erkenne … ${p}%`;
+  const status = $('ocrStatus');
+  const prog = $('progress');
+  const bar = $('progressBar');
+  status.textContent = 'Analysiere Bild & Spalten …';
+  prog.style.display = 'block';
+  bar.style.width = '3%';
+  $('ocrBtn').disabled = true;
+
+  try {
+    const worker = await Tesseract.createWorker('deu', 1, {
+      logger: m => {
+        if (m.status === 'recognizing text') {
+          const p = Math.round((m.progress || 0) * 100);
+          bar.style.width = p + '%';
+          status.textContent = `Erkenne Text … ${p}%`;
         }
       }
     });
 
-    const {data:{text}} = await worker.recognize(lastImage || photoData);
+    // Wichtig: wir wollen die detaillierten Wörter mit Positionen
+    const { data } = await worker.recognize(lastImage || photoData);
     await worker.terminate();
 
-    // Zahlen extrahieren (nur sinnvolle)
-    const numbers = (text.match(/\b\d{1,3}\b/g) || [])
-      .map(n=>parseInt(n,10))
-      .filter(n=>n>=0 && n<=150); // realistische Kniffel-Werte
+    // Nur Zahlen extrahieren + Position merken
+    const numberWords = [];
+    data.words.forEach(w => {
+      const cleaned = w.text.replace(/[^0-9]/g, '');
+      if (cleaned.length === 0) return;
+      const num = parseInt(cleaned, 10);
+      if (num >= 0 && num <= 150 && w.confidence > 40) {
+        numberWords.push({
+          text: num,
+          x: w.bbox.x0,
+          y: w.bbox.y0,
+          w: w.bbox.x1 - w.bbox.x0,
+          h: w.bbox.y1 - w.bbox.y0,
+          conf: w.confidence
+        });
+      }
+    });
 
-    status.textContent=`${numbers.length} Zahlen gefunden. Fülle ersten Spieler …`;
+    status.textContent = `${numberWords.length} Zahlen gefunden → Spalten bilden …`;
 
-    // Reihenfolge der eingabbaren Kategorien
-    const fillable = ['ones','twos','threes','fours','fives','sixes',
-                      'threeKind','fourKind','fullHouse','smallStraight',
-                      'largeStraight','kniffel','chance'];
+    const columns = clusterColumns(numberWords);
 
-    // Fülle nur den ersten Spieler (üblich bei einem Blatt)
-    if(players[0] && numbers.length){
-      fillable.forEach((id,i)=>{
-        if(numbers[i] !== undefined){
-          players[0].scores[id] = numbers[i];
+    if (columns.length === 0) {
+      status.textContent = 'Keine klaren Spalten gefunden. Bitte manuell eintragen oder besser fotografieren.';
+      return;
+    }
+
+    // Spieleranzahl anpassen (max 6)
+    const neededPlayers = Math.min(Math.max(columns.length, 2), 6);
+    while (players.length < neededPlayers) {
+      players.push({name: 'Spieler ' + (players.length + 1), scores: {}});
+    }
+    // zu viele Spieler behalten wir, aber füllen nur die ersten Spalten
+
+    // Jede Spalte → ein Spieler
+    columns.forEach((col, colIndex) => {
+      if (colIndex >= players.length) return;
+      const p = players[colIndex];
+
+      // Die Zahlen von oben nach unten den Kategorien zuordnen
+      fillableIds.forEach((id, rowIndex) => {
+        if (col[rowIndex]) {
+          p.scores[id] = col[rowIndex].text;
         }
       });
-      save();
-      render();
-      status.textContent=`Fertig. ${Math.min(numbers.length,fillable.length)} Werte eingetragen. Bitte prüfen & korrigieren!`;
-    }else{
-      status.textContent='Keine brauchbaren Zahlen gefunden. Bitte manuell eintragen.';
-    }
-  }catch(err){
+    });
+
+    save();
+    render();
+
+    status.textContent = `Fertig! ${columns.length} Spalte(n) → ${columns.length} Spieler erkannt. Bitte kurz prüfen und korrigieren.`;
+  } catch (err) {
     console.error(err);
-    status.textContent='OCR fehlgeschlagen. Bitte manuell eintragen.';
-  }finally{
-    prog.style.display='none';
-    $('ocrBtn').disabled=false;
+    status.textContent = 'OCR Fehler. Bitte manuell eintragen.';
+  } finally {
+    prog.style.display = 'none';
+    $('ocrBtn').disabled = false;
   }
 }
 
 /* Events */
-$('addPlayer').onclick=()=>{
-  if(players.length<6){players.push({name:'Spieler '+(players.length+1),scores:{}});save();render();}
+$('addPlayer').onclick = () => {
+  if (players.length < 6) {
+    players.push({name: 'Spieler ' + (players.length + 1), scores: {}});
+    save(); render();
+  }
 };
-$('photoInput').onchange=e=>{
-  const f=e.target.files[0];if(!f)return;
-  const reader=new FileReader();
-  reader.onload=()=>{
-    photoData=reader.result;
-    lastImage=reader.result;
-    save();render();
-    $('ocrStatus').textContent='Foto geladen. Jetzt „Zahlen erkennen“ tippen.';
+$('photoInput').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    photoData = reader.result;
+    lastImage = reader.result;
+    save(); render();
+    $('ocrStatus').textContent = 'Foto geladen → jetzt „Spalten erkennen“ tippen';
   };
   reader.readAsDataURL(f);
 };
-$('removePhoto').onclick=()=>{photoData='';lastImage=null;save();render();$('ocrStatus').textContent='';};
-$('ocrBtn').onclick=runOCR;
-$('resetBtn').onclick=()=>{
-  if(confirm('Neues Spiel? Alle Punkte und Foto werden gelöscht.')){
-    players=players.map((p,i)=>({name:p.name||'Spieler '+(i+1),scores:{}}));
-    photoData='';lastImage=null;save();render();$('ocrStatus').textContent='';
+$('removePhoto').onclick = () => {
+  photoData = ''; lastImage = null; save(); render();
+  $('ocrStatus').textContent = '';
+};
+$('ocrBtn').onclick = runOCR;
+$('resetBtn').onclick = () => {
+  if (confirm('Neues Spiel? Alle Punkte und Foto werden gelöscht.')) {
+    players = players.map((p,i) => ({name: p.name || 'Spieler '+(i+1), scores: {}}));
+    photoData = ''; lastImage = null; save(); render();
+    $('ocrStatus').textContent = '';
   }
 };
-$('exportBtn').onclick=()=>{
-  const rows=[['Kategorie',...players.map(p=>p.name)],
-    ...categories.filter(c=>c.id).map(c=>[c.name,...players.map(p=>{
-      const t=totals(p);return c.calc?t[c.id]:c.bonus?t.bonus:(p.scores[c.id]??0);
+$('exportBtn').onclick = () => {
+  const rows = [['Kategorie', ...players.map(p => p.name)],
+    ...categories.filter(c => c.id).map(c => [c.name, ...players.map(p => {
+      const t = totals(p);
+      return c.calc ? t[c.id] : c.bonus ? t.bonus : (p.scores[c.id] ?? 0);
     })])];
-  const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
-  a.download='kniffel.csv';a.click();
+  const csv = rows.map(r => r.map(v => '"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8'}));
+  a.download = 'kniffel.csv'; a.click();
 };
 
-load();render();
+load(); render();
 </script>
 </body>
 </html>
