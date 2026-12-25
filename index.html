@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#123f78">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Kniffel OCR – Spalten</title>
+<title>Kniffel – Foto → Ergebnis</title>
 <style>
 :root{--blue:#174d8b;--ink:#17263a;--muted:#66758a;--line:#d7e1ed;--bg:#f0f4f8;--card:#fff;--green:#16784b;--red:#b33a3a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -31,15 +31,15 @@ button{border:0;border-radius:10px;padding:10px 12px;font:inherit;font-weight:70
 table{width:100%;border-collapse:collapse;min-width:340px;background:#fff}
 th,td{border-bottom:1px solid var(--line);padding:4px 3px;text-align:center;font-size:12px}
 th{background:#edf3fa;color:#244b76;position:sticky;top:0;z-index:2;font-size:11px}
-th:first-child,td:first-child{text-align:left;min-width:110px;font-weight:700;font-size:11px;padding-left:6px}
+th:first-child,td:first-child{text-align:left;min-width:105px;font-weight:700;font-size:11px;padding-left:6px}
 .group td{background:#eaf1f9;color:#174d8b;font-weight:800;text-transform:uppercase;font-size:10px;letter-spacing:.3px;padding:5px 6px}
-.score{width:52px;border:1.5px solid #cbd8e6;border-radius:7px;padding:6px 2px;text-align:center;font-size:15px;font-weight:700;background:#fff;-webkit-appearance:none}
+.score{width:50px;border:1.5px solid #cbd8e6;border-radius:7px;padding:6px 2px;text-align:center;font-size:15px;font-weight:700;background:#fff;-webkit-appearance:none}
 .score:focus{outline:2px solid #6da4df;border-color:#6da4df}
 .calculated{font-weight:800;color:#174d8b;background:#f3f7fc}
 .total-row td{font-weight:800;background:#f4f8fc}
 .grand td{background:#e8f4ed;color:#145d3b}
 .winner{color:var(--green);font-weight:800}
-.photo-preview{display:none;margin-top:8px;max-width:100%;max-height:200px;object-fit:contain;border-radius:10px;border:1px solid var(--line)}
+.photo-preview{display:none;margin-top:8px;max-width:100%;max-height:190px;object-fit:contain;border-radius:10px;border:1px solid var(--line)}
 input[type=file]{display:none}
 .photo-label{display:inline-flex;align-items:center;gap:6px;background:#eaf1f9;color:var(--blue);border-radius:10px;padding:10px 12px;font-weight:700;cursor:pointer;font-size:13px}
 .badge{display:inline-block;background:#e8f4ed;color:#145d3b;padding:3px 8px;border-radius:99px;font-size:11px;font-weight:800}
@@ -47,8 +47,8 @@ input[type=file]{display:none}
 .progress{height:4px;background:#e2e8f0;border-radius:4px;margin-top:6px;overflow:hidden;display:none}
 .progress-bar{height:100%;background:var(--blue);width:0%;transition:width .2s}
 @media(max-width:380px){
-  .score{width:46px;font-size:14px;padding:5px 1px}
-  th:first-child,td:first-child{min-width:95px;font-size:10px}
+  .score{width:44px;font-size:14px;padding:5px 1px}
+  th:first-child,td:first-child{min-width:92px;font-size:10px}
 }
 </style>
 </head>
@@ -56,39 +56,42 @@ input[type=file]{display:none}
 <header>
   <div style="display:flex;justify-content:space-between;align-items:center">
     <div>
-      <h1>🎲 Kniffel OCR</h1>
-      <p>Spalten → Spieler automatisch</p>
+      <h1>🎲 Kniffel</h1>
+      <p>Foto → automatisch ausfüllen + Sieger</p>
     </div>
-    <span class="badge">besser</span>
+    <span class="badge">Auto</span>
   </div>
 </header>
 
 <main>
+  <!-- Foto -->
   <section class="panel">
-    <h2 class="section-title">1. Foto machen</h2>
+    <h2 class="section-title">1. Foto vom Kniffelblatt</h2>
     <div class="row">
-      <label class="photo-label" for="photoInput">📷 Foto aufnehmen</label>
+      <label class="photo-label" for="photoInput">📷 Foto machen</label>
       <input id="photoInput" type="file" accept="image/*" capture="environment">
-      <button class="secondary small" id="ocrBtn" style="display:none">🔍 Spalten erkennen</button>
+      <button class="primary small" id="ocrBtn" style="display:none">🔍 Erkennen & ausfüllen</button>
       <button class="secondary small" id="removePhoto" style="display:none">✕</button>
     </div>
     <div class="progress" id="progress"><div class="progress-bar" id="progressBar"></div></div>
     <div id="ocrStatus"></div>
     <img id="photoPreview" class="photo-preview" alt="Kniffelblatt">
-    <p class="hint">Am besten das Blatt gerade und hell fotografieren. Die Spalten (1. Spiel, 2. Spiel …) werden automatisch den Spielern zugeordnet.</p>
+    <p class="hint">Foto gerade und hell machen. Die Spalten (1. Spiel, 2. Spiel …) werden automatisch erkannt und ausgefüllt.</p>
   </section>
 
+  <!-- Spieler / Spiele -->
   <section class="panel">
-    <h2 class="section-title">2. Spieler</h2>
+    <h2 class="section-title">2. Spiele / Spieler</h2>
     <div id="players" class="name-list"></div>
     <div class="row" style="margin-top:8px">
-      <button class="primary small" id="addPlayer">＋ Spieler</button>
-      <span class="hint" id="playerCount">2 / 6</span>
+      <button class="primary small" id="addPlayer">＋ Spalte</button>
+      <span class="hint" id="playerCount">2</span>
     </div>
   </section>
 
+  <!-- Tabelle -->
   <section class="panel">
-    <h2 class="section-title">3. Punkte</h2>
+    <h2 class="section-title">3. Punkte (korrigierbar)</h2>
     <div class="table-wrap">
       <table id="scoreTable">
         <thead id="tableHead"></thead>
@@ -97,8 +100,9 @@ input[type=file]{display:none}
     </div>
   </section>
 
+  <!-- Ergebnis -->
   <section class="panel">
-    <h2 class="section-title">4. Ergebnis</h2>
+    <h2 class="section-title">4. Aktuelles Ergebnis</h2>
     <div id="results"></div>
   </section>
 
@@ -108,7 +112,6 @@ input[type=file]{display:none}
       <button class="secondary small" id="exportBtn">⬇️ CSV</button>
       <button class="danger small" id="resetBtn">Neues Spiel</button>
     </div>
-    <p class="hint" style="margin-top:8px">Alles bleibt nur auf deinem iPhone.</p>
   </section>
 </main>
 
@@ -142,8 +145,8 @@ const fillableIds = ['ones','twos','threes','fours','fives','sixes',
                      'largeStraight','kniffel','chance'];
 
 let players = [
-  {name:'Spieler 1',scores:{}},
-  {name:'Spieler 2',scores:{}}
+  {name:'1. Spiel', scores:{}},
+  {name:'2. Spiel', scores:{}}
 ];
 let photoData = '';
 let lastImage = null;
@@ -152,75 +155,108 @@ const $ = id => document.getElementById(id);
 
 function load(){
   try{
-    const d = JSON.parse(localStorage.getItem('kniffel-ocr-v2')||'null');
-    if(d?.players?.length>=2){players=d.players;photoData=d.photo||'';}
+    const d = JSON.parse(localStorage.getItem('kniffel-ocr-v3')||'null');
+    if(d?.players?.length>=1){players=d.players;photoData=d.photo||'';}
   }catch(e){}
 }
 function save(){
-  try{localStorage.setItem('kniffel-ocr-v2',JSON.stringify({players,photo:photoData}));}catch(e){}
+  try{localStorage.setItem('kniffel-ocr-v3',JSON.stringify({players,photo:photoData}));}catch(e){}
 }
 function val(p,id){const n=Number(p.scores[id]);return Number.isFinite(n)?Math.max(0,n):0;}
 function totals(p){
-  const upper=['ones','twos','threes','fours','fives','sixes'].reduce((s,k)=>s+val(p,k),0);
-  const bonus=upper>=63?35:0;
-  const lower=['threeKind','fourKind','fullHouse','smallStraight','largeStraight','kniffel','chance'].reduce((s,k)=>s+val(p,k),0);
-  return{upper,bonus,upperTotal:upper+bonus,lower,grand:upper+bonus+lower};
+  const upper = ['ones','twos','threes','fours','fives','sixes'].reduce((s,k)=>s+val(p,k),0);
+  const bonus = upper >= 63 ? 35 : 0;
+  const lower = ['threeKind','fourKind','fullHouse','smallStraight','largeStraight','kniffel','chance'].reduce((s,k)=>s+val(p,k),0);
+  return {upper, bonus, upperTotal: upper+bonus, lower, grand: upper+bonus+lower};
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 function render(){
-  $('players').innerHTML='';
+  // Spieler-Liste
+  $('players').innerHTML = '';
   players.forEach((p,i)=>{
-    const div=document.createElement('div');div.className='player';
-    const inp=document.createElement('input');inp.value=p.name;inp.maxLength=18;
-    inp.addEventListener('input',()=>{p.name=inp.value||'Spieler '+(i+1);save();renderTableHead();renderResults();});
+    const div = document.createElement('div');
+    div.className = 'player';
+    const inp = document.createElement('input');
+    inp.value = p.name;
+    inp.maxLength = 16;
+    inp.addEventListener('input',()=>{
+      p.name = inp.value || (i+1)+'. Spiel';
+      save(); renderTableHead(); renderResults();
+    });
     div.appendChild(inp);
-    if(players.length>2){
-      const b=document.createElement('button');b.textContent='✕';b.className='small';
-      b.onclick=()=>{if(confirm(p.name+' entfernen?')){players.splice(i,1);save();render();}};
+    if(players.length > 1){
+      const b = document.createElement('button');
+      b.textContent = '✕';
+      b.className = 'small';
+      b.onclick = ()=>{
+        if(confirm(p.name + ' entfernen?')){
+          players.splice(i,1);
+          save(); render();
+        }
+      };
       div.appendChild(b);
     }
     $('players').appendChild(div);
   });
-  $('playerCount').textContent=players.length+' / 6';
-  $('addPlayer').disabled=players.length>=6;
+  $('playerCount').textContent = players.length + ' Spalte(n)';
+  $('addPlayer').disabled = players.length >= 6;
 
-  renderTableHead();renderTableBody();renderResults();
+  renderTableHead();
+  renderTableBody();
+  renderResults();
 
-  $('photoPreview').src=photoData||'';
-  $('photoPreview').style.display=photoData?'block':'none';
-  $('removePhoto').style.display=photoData?'inline-block':'none';
-  $('ocrBtn').style.display=photoData?'inline-block':'none';
+  $('photoPreview').src = photoData || '';
+  $('photoPreview').style.display = photoData ? 'block' : 'none';
+  $('removePhoto').style.display = photoData ? 'inline-block' : 'none';
+  $('ocrBtn').style.display = photoData ? 'inline-block' : 'none';
 }
 
 function renderTableHead(){
-  $('tableHead').innerHTML='<tr><th>Kategorie</th>'+players.map(p=>'<th>'+escapeHtml(p.name||'?')+'</th>').join('')+'</tr>';
+  $('tableHead').innerHTML = '<tr><th>Kategorie</th>' +
+    players.map(p => '<th>' + escapeHtml(p.name) + '</th>').join('') + '</tr>';
 }
 
 function renderTableBody(){
-  const body=$('tableBody');body.innerHTML='';
+  const body = $('tableBody');
+  body.innerHTML = '';
   categories.forEach(c=>{
-    const tr=document.createElement('tr');
-    if(c.group){tr.className='group';tr.innerHTML=`<td colspan="${players.length+1}">${c.group}</td>`;body.appendChild(tr);return;}
-    if(c.calc||c.bonus){
-      tr.className=c.strong?'total-row':'';
-      tr.innerHTML='<td>'+c.name+'</td>'+players.map(p=>{
-        const t=totals(p);const n=c.bonus?t.bonus:t[c.id];
+    const tr = document.createElement('tr');
+    if(c.group){
+      tr.className = 'group';
+      tr.innerHTML = `<td colspan="${players.length+1}">${c.group}</td>`;
+      body.appendChild(tr);
+      return;
+    }
+    if(c.calc || c.bonus){
+      tr.className = c.strong ? 'total-row' : '';
+      tr.innerHTML = '<td>' + c.name + '</td>' + players.map(p=>{
+        const t = totals(p);
+        const n = c.bonus ? t.bonus : t[c.id];
         return `<td class="calculated">${n}</td>`;
       }).join('');
-    }else{
-      const td0=document.createElement('td');td0.textContent=c.name;tr.appendChild(td0);
+    } else {
+      const td0 = document.createElement('td');
+      td0.textContent = c.name;
+      tr.appendChild(td0);
       players.forEach(p=>{
-        const td=document.createElement('td');
-        const input=document.createElement('input');
-        input.className='score';input.type='number';input.inputMode='numeric';
-        input.min=0;input.max=999;input.placeholder='–';
-        input.value=p.scores[c.id]??'';
+        const td = document.createElement('td');
+        const input = document.createElement('input');
+        input.className = 'score';
+        input.type = 'number';
+        input.inputMode = 'numeric';
+        input.min = 0;
+        input.max = 999;
+        input.placeholder = '–';
+        input.value = p.scores[c.id] ?? '';
         input.addEventListener('input',()=>{
-          p.scores[c.id]=input.value===''?'':Math.max(0,Math.floor(Number(input.value)||0));
-          save();renderTableBody();renderResults();
+          p.scores[c.id] = input.value === '' ? '' : Math.max(0, Math.floor(Number(input.value)||0));
+          save();
+          renderTableBody();
+          renderResults();
         });
-        td.appendChild(input);tr.appendChild(td);
+        td.appendChild(input);
+        tr.appendChild(td);
       });
     }
     body.appendChild(tr);
@@ -228,50 +264,62 @@ function renderTableBody(){
 }
 
 function renderResults(){
-  const scores=players.map(p=>({name:p.name||'Spieler',...totals(p)}));
-  const max=Math.max(...scores.map(x=>x.grand),0);
-  $('results').innerHTML=`
+  const scores = players.map(p => ({name: p.name, ...totals(p)}));
+  const max = Math.max(...scores.map(x => x.grand), 0);
+
+  let winnerText = 'Noch keine Punkte eingetragen.';
+  if(max > 0){
+    const winners = scores.filter(s => s.grand === max);
+    winnerText = winners.map(s => `<span class="winner">🏆 ${escapeHtml(s.name)}</span>`).join(' · ') +
+                 ` führt mit <strong>${max}</strong> Punkten`;
+  }
+
+  $('results').innerHTML = `
     <div class="table-wrap"><table>
-      <thead><tr><th>Spieler</th><th>Oben</th><th>Bonus</th><th>Unten</th><th>Summe</th></tr></thead>
-      <tbody>${scores.map(s=>`<tr>
-        <td>${escapeHtml(s.name)}</td><td>${s.upper}</td><td>${s.bonus}</td><td>${s.lower}</td>
-        <td class="calculated">${s.grand}</td></tr>`).join('')}
+      <thead><tr><th>Spiel</th><th>Oben</th><th>Bonus</th><th>Unten</th><th>Summe</th></tr></thead>
+      <tbody>
+        ${scores.map(s => `<tr>
+          <td>${escapeHtml(s.name)}</td>
+          <td>${s.upper}</td>
+          <td>${s.bonus}</td>
+          <td>${s.lower}</td>
+          <td class="calculated">${s.grand}</td>
+        </tr>`).join('')}
       </tbody>
     </table></div>
-    <p style="margin:8px 0 0;font-size:13px">
-      ${scores.every(s=>s.grand===0)?'Noch keine Punkte.':
-        scores.filter(s=>s.grand===max&&max>0).map(s=>`<span class="winner">🏆 ${escapeHtml(s.name)}</span>`).join(' · ')+` mit ${max} Punkten`}
-    </p>`;
+    <p style="margin:10px 0 0;font-size:14px">${winnerText}</p>
+  `;
 }
 
-/* ========== Bessere OCR mit Spalten-Erkennung ========== */
-function clusterColumns(words) {
-  // words = [{text, x, y, w, h, conf}, ...]
-  if (words.length < 3) return [];
+/* ========== Verbesserte Spalten-Erkennung ========== */
+function clusterByX(words) {
+  if(words.length < 4) return [];
 
-  // Nach x sortieren
-  const sorted = [...words].sort((a,b) => a.x - b.x);
+  // Nach x-Mitte sortieren
+  const items = words.map(w => ({
+    ...w,
+    cx: w.x + w.w/2
+  })).sort((a,b) => a.cx - b.cx);
 
-  // Einfaches Clustering: Gruppen von nahen x-Werten
   const columns = [];
-  let current = [sorted[0]];
-  const threshold = 45; // Pixel – wie nah müssen Zahlen in einer Spalte sein
+  let current = [items[0]];
+  // Dynamischer Schwellwert basierend auf Bildbreite
+  const avgWidth = items.reduce((s,w) => s + w.w, 0) / items.length;
+  const threshold = Math.max(35, avgWidth * 1.8);
 
-  for (let i = 1; i < sorted.length; i++) {
+  for(let i=1; i<items.length; i++){
     const prev = current[current.length-1];
-    if (sorted[i].x - prev.x < threshold) {
-      current.push(sorted[i]);
+    if(items[i].cx - prev.cx < threshold){
+      current.push(items[i]);
     } else {
-      columns.push(current);
-      current = [sorted[i]];
+      if(current.length >= 4) columns.push(current);
+      current = [items[i]];
     }
   }
-  columns.push(current);
+  if(current.length >= 4) columns.push(current);
 
-  // Nur Spalten behalten, die genug Zahlen haben (mindestens 4)
-  return columns
-    .filter(col => col.length >= 4)
-    .map(col => col.sort((a,b) => a.y - b.y)); // innerhalb der Spalte von oben nach unten
+  // Jede Spalte von oben nach unten sortieren
+  return columns.map(col => col.sort((a,b) => a.y - b.y));
 }
 
 async function runOCR(){
@@ -280,80 +328,74 @@ async function runOCR(){
   const status = $('ocrStatus');
   const prog = $('progress');
   const bar = $('progressBar');
-  status.textContent = 'Analysiere Bild & Spalten …';
+  status.textContent = 'Bild wird analysiert …';
   prog.style.display = 'block';
-  bar.style.width = '3%';
+  bar.style.width = '2%';
   $('ocrBtn').disabled = true;
 
   try {
     const worker = await Tesseract.createWorker('deu', 1, {
       logger: m => {
-        if (m.status === 'recognizing text') {
-          const p = Math.round((m.progress || 0) * 100);
+        if(m.status === 'recognizing text'){
+          const p = Math.round((m.progress||0)*100);
           bar.style.width = p + '%';
-          status.textContent = `Erkenne Text … ${p}%`;
+          status.textContent = `Erkenne Zahlen … ${p}%`;
         }
       }
     });
 
-    // Wichtig: wir wollen die detaillierten Wörter mit Positionen
-    const { data } = await worker.recognize(lastImage || photoData);
+    const result = await worker.recognize(lastImage || photoData);
     await worker.terminate();
 
-    // Nur Zahlen extrahieren + Position merken
+    // Nur Zahlen mit guter Konfidenz und realistischem Wert
     const numberWords = [];
-    data.words.forEach(w => {
-      const cleaned = w.text.replace(/[^0-9]/g, '');
-      if (cleaned.length === 0) return;
-      const num = parseInt(cleaned, 10);
-      if (num >= 0 && num <= 150 && w.confidence > 40) {
+    (result.data.words || []).forEach(w => {
+      const cleaned = (w.text || '').replace(/[^0-9]/g,'');
+      if(!cleaned) return;
+      const num = parseInt(cleaned,10);
+      if(num >= 0 && num <= 150 && (w.confidence||0) > 35){
         numberWords.push({
           text: num,
           x: w.bbox.x0,
           y: w.bbox.y0,
           w: w.bbox.x1 - w.bbox.x0,
-          h: w.bbox.y1 - w.bbox.y0,
-          conf: w.confidence
+          h: w.bbox.y1 - w.bbox.y0
         });
       }
     });
 
     status.textContent = `${numberWords.length} Zahlen gefunden → Spalten bilden …`;
 
-    const columns = clusterColumns(numberWords);
+    const columns = clusterByX(numberWords);
 
-    if (columns.length === 0) {
-      status.textContent = 'Keine klaren Spalten gefunden. Bitte manuell eintragen oder besser fotografieren.';
+    if(columns.length === 0){
+      status.textContent = 'Keine klaren Spalten gefunden. Bitte nochmal gerade und hell fotografieren oder manuell eintragen.';
       return;
     }
 
-    // Spieleranzahl anpassen (max 6)
-    const neededPlayers = Math.min(Math.max(columns.length, 2), 6);
-    while (players.length < neededPlayers) {
-      players.push({name: 'Spieler ' + (players.length + 1), scores: {}});
-    }
-    // zu viele Spieler behalten wir, aber füllen nur die ersten Spalten
+    // Neue Spieler/Spiele anlegen
+    const newPlayers = columns.map((_, i) => ({
+      name: (i+1) + '. Spiel',
+      scores: {}
+    }));
 
-    // Jede Spalte → ein Spieler
-    columns.forEach((col, colIndex) => {
-      if (colIndex >= players.length) return;
-      const p = players[colIndex];
-
-      // Die Zahlen von oben nach unten den Kategorien zuordnen
-      fillableIds.forEach((id, rowIndex) => {
-        if (col[rowIndex]) {
-          p.scores[id] = col[rowIndex].text;
+    // Zahlen zuordnen (von oben nach unten)
+    columns.forEach((col, colIdx) => {
+      fillableIds.forEach((id, rowIdx) => {
+        if(col[rowIdx]){
+          newPlayers[colIdx].scores[id] = col[rowIdx].text;
         }
       });
     });
 
+    players = newPlayers;
     save();
     render();
 
-    status.textContent = `Fertig! ${columns.length} Spalte(n) → ${columns.length} Spieler erkannt. Bitte kurz prüfen und korrigieren.`;
-  } catch (err) {
+    status.textContent = `✅ ${columns.length} Spalte(n) erkannt und ausgefüllt. Bitte kurz prüfen und bei Bedarf korrigieren.`;
+  } catch(err){
     console.error(err);
-    status.textContent = 'OCR Fehler. Bitte manuell eintragen.';
+    status.textContent = 'Fehler bei der Erkennung. Bitte manuell eintragen.';
   } finally {
     prog.style.display = 'none';
     $('ocrBtn').disabled = false;
@@ -361,48 +403,62 @@ async function runOCR(){
 }
 
 /* Events */
-$('addPlayer').onclick = () => {
-  if (players.length < 6) {
-    players.push({name: 'Spieler ' + (players.length + 1), scores: {}});
+$('addPlayer').onclick = ()=>{
+  if(players.length < 6){
+    players.push({name: (players.length+1)+'. Spiel', scores:{}});
     save(); render();
   }
 };
-$('photoInput').onchange = e => {
-  const f = e.target.files[0]; if (!f) return;
+$('photoInput').onchange = e=>{
+  const f = e.target.files[0];
+  if(!f) return;
   const reader = new FileReader();
-  reader.onload = () => {
+  reader.onload = ()=>{
     photoData = reader.result;
     lastImage = reader.result;
-    save(); render();
-    $('ocrStatus').textContent = 'Foto geladen → jetzt „Spalten erkennen“ tippen';
+    save();
+    render();
+    $('ocrStatus').textContent = 'Foto geladen. Jetzt „Erkennen & ausfüllen“ tippen.';
   };
   reader.readAsDataURL(f);
 };
-$('removePhoto').onclick = () => {
-  photoData = ''; lastImage = null; save(); render();
+$('removePhoto').onclick = ()=>{
+  photoData = '';
+  lastImage = null;
+  save();
+  render();
   $('ocrStatus').textContent = '';
 };
 $('ocrBtn').onclick = runOCR;
-$('resetBtn').onclick = () => {
-  if (confirm('Neues Spiel? Alle Punkte und Foto werden gelöscht.')) {
-    players = players.map((p,i) => ({name: p.name || 'Spieler '+(i+1), scores: {}}));
-    photoData = ''; lastImage = null; save(); render();
+$('resetBtn').onclick = ()=>{
+  if(confirm('Neues Spiel starten? Alle Daten werden gelöscht.')){
+    players = [{name:'1. Spiel',scores:{}},{name:'2. Spiel',scores:{}}];
+    photoData = '';
+    lastImage = null;
+    save();
+    render();
     $('ocrStatus').textContent = '';
   }
 };
-$('exportBtn').onclick = () => {
-  const rows = [['Kategorie', ...players.map(p => p.name)],
-    ...categories.filter(c => c.id).map(c => [c.name, ...players.map(p => {
-      const t = totals(p);
-      return c.calc ? t[c.id] : c.bonus ? t.bonus : (p.scores[c.id] ?? 0);
-    })])];
+$('exportBtn').onclick = ()=>{
+  const rows = [['Kategorie', ...players.map(p=>p.name)],
+    ...categories.filter(c=>c.id).map(c=>[
+      c.name,
+      ...players.map(p=>{
+        const t = totals(p);
+        return c.calc ? t[c.id] : c.bonus ? t.bonus : (p.scores[c.id] ?? 0);
+      })
+    ])
+  ];
   const csv = rows.map(r => r.map(v => '"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8'}));
-  a.download = 'kniffel.csv'; a.click();
+  a.href = URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
+  a.download = 'kniffel-ergebnis.csv';
+  a.click();
 };
 
-load(); render();
+load();
+render();
 </script>
 </body>
 </html>
