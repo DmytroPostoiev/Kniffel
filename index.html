@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#123f78">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Kniffel – Punkteblatt</title>
+<style>
+:root {
+  --blue: #174d8b;
+  --blue2: #2367ad;
+  --ink: #17263a;
+  --muted: #66758a;
+  --line: #d7e1ed;
+  --bg: #f3f6fa;
+  --card: #fff;
+  --green: #16784b;
+  --red: #b33a3a;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  -webkit-font-smoothing: antialiased;
+}
+header {
+  background: linear-gradient(135deg, #123f78, #246bb0);
+  color: white;
+  padding: 22px 16px 20px;
+}
+.head {
+  max-width: 980px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+h1 { font-size: 27px; margin: 0; font-weight: 850; letter-spacing: -.6px; }
+header p { margin: 5px 0 0; color: #dcecff; font-size: 13px; }
+main { max-width: 980px; margin: 16px auto; padding: 0 12px 40px; }
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  padding: 15px;
+  margin-bottom: 13px;
+  box-shadow: 0 3px 12px #163c6410;
+}
+.section-title { font-size: 16px; font-weight: 800; margin: 0 0 11px; }
+.row { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; }
+button {
+  border: 0;
+  border-radius: 12px;
+  padding: 12px 15px;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+.primary { background: var(--blue); color: white; }
+.secondary { background: #eaf1f9; color: var(--blue); }
+.danger { background: #fff0f0; color: var(--red); }
+.small { padding: 9px 12px; font-size: 13px; }
+.name-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.player {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #f7f9fc;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 6px;
+}
+.player input {
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 8px 4px;
+  font-weight: 700;
+  color: var(--ink);
+  outline: none;
+  font-size: 16px; /* verhindert Zoom auf iOS */
+}
+.player button { padding: 6px 8px; background: transparent; color: #8290a2; }
+.hint { font-size: 12px; color: var(--muted); margin: 9px 0 0; }
+.table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 520px;
+  background: white;
+}
+th, td {
+  border-bottom: 1px solid var(--line);
+  padding: 9px 8px;
+  text-align: center;
+}
+th {
+  background: #edf3fa;
+  color: #244b76;
+  font-size: 13px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+th:first-child, td:first-child { text-align: left; min-width: 175px; }
+td:first-child { font-weight: 700; font-size: 13px; }
+.group td {
+  background: #eaf1f9;
+  color: #174d8b;
+  font-weight: 850;
+  text-transform: uppercase;
+  letter-spacing: .35px;
+  font-size: 11px;
+  padding: 8px;
+}
+.score {
+  width: 72px;
+  max-width: 100%;
+  border: 1.5px solid #cbd8e6;
+  border-radius: 9px;
+  padding: 10px 4px;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 750;
+  color: var(--ink);
+  background: #fff;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.score:focus {
+  outline: 2px solid #6da4df;
+  border-color: #6da4df;
+}
+.calculated { font-weight: 850; color: #174d8b; background: #f3f7fc; }
+.total-row td { font-weight: 850; background: #f4f8fc; }
+.grand td { background: #e8f4ed; color: #145d3b; font-size: 16px; }
+.winner { color: var(--green); font-weight: 850; }
+.photo-preview {
+  display: none;
+  margin-top: 12px;
+  max-width: 100%;
+  max-height: 360px;
+  object-fit: contain;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+input[type=file] { display: none; }
+.photo-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #eaf1f9;
+  color: var(--blue);
+  border-radius: 12px;
+  padding: 12px 15px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.footer-note { font-size: 12px; color: var(--muted); line-height: 1.45; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.badge {
+  display: inline-block;
+  background: #e8f4ed;
+  color: #145d3b;
+  padding: 5px 9px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 800;
+}
+@media (min-width: 650px) {
+  .name-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  main { padding-left: 18px; padding-right: 18px; }
+}
+@media (max-width: 420px) {
+  h1 { font-size: 24px; }
+  .panel { padding: 12px; }
+  .score { width: 60px; padding: 9px 2px; font-size: 16px; }
+  th, td { padding: 8px 5px; }
+  td:first-child, th:first-child { min-width: 145px; }
+  .name-list { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="head">
+    <div>
+      <h1>🎲 Kniffel</h1>
+      <p>Dein digitales Punkteblatt · 2–6 Spieler</p>
+    </div>
+    <span class="badge">Auto-Summe</span>
+  </div>
+</header>
+
+<main>
+  <!-- Spieler -->
+  <section class="panel">
+    <h2 class="section-title">1. Spieler</h2>
+    <div id="players" class="name-list"></div>
+    <div class="row" style="margin-top:11px">
+      <button class="primary" id="addPlayer">＋ Spieler hinzufügen</button>
+      <span class="hint" id="playerCount">2 von 6 Spielern</span>
+    </div>
+  </section>
+
+  <!-- Tabelle -->
+  <section class="panel">
+    <h2 class="section-title">2. Punkte eintragen</h2>
+    <div class="table-wrap">
+      <table id="scoreTable">
+        <thead id="tableHead"></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+    <p class="hint">Trage pro Kategorie die erzielten Punkte ein. Leere Felder = 0 Punkte.</p>
+  </section>
+
+  <!-- Ergebnis -->
+  <section class="panel">
+    <h2 class="section-title">3. Ergebnis</h2>
+    <div id="results"></div>
+    <p class="hint">Der Bonus (+35) wird automatisch vergeben, sobald mindestens 63 Punkte im oberen Teil erreicht sind.</p>
+  </section>
+
+  <!-- Foto -->
+  <section class="panel">
+    <h2 class="section-title">Foto vom Kniffelblatt</h2>
+    <div class="row">
+      <label class="photo-label" for="photoInput">📷 Foto aufnehmen / auswählen</label>
+      <input id="photoInput" type="file" accept="image/*" capture="environment">
+      <button class="secondary small" id="removePhoto" style="display:none">Foto entfernen</button>
+    </div>
+    <img id="photoPreview" class="photo-preview" alt="Foto des Kniffel-Punkteblatts">
+    <p class="hint">Das Foto bleibt als Vorlage auf diesem Gerät. Die Punkte bitte manuell in die Tabelle übertragen.</p>
+  </section>
+
+  <!-- Verwaltung -->
+  <section class="panel">
+    <h2 class="section-title">Spiel verwalten</h2>
+    <div class="actions">
+      <button class="secondary" onclick="window.print()">🖨️ Drucken</button>
+      <button class="secondary" id="exportBtn">⬇️ Ergebnisse als CSV</button>
+      <button class="danger" id="resetBtn">↻ Neues Spiel</button>
+    </div>
+    <p class="footer-note">Deine Eingaben werden automatisch lokal auf diesem Gerät gespeichert. Es wird nichts an einen Server gesendet.</p>
+  </section>
+</main>
+
+<script>
+const categories = [
+  {group:'Oberer Teil'},
+  {id:'ones', name:'Nur Einser zählen'},
+  {id:'twos', name:'Nur Zweier zählen'},
+  {id:'threes', name:'Nur Dreier zählen'},
+  {id:'fours', name:'Nur Vierer zählen'},
+  {id:'fives', name:'Nur Fünfer zählen'},
+  {id:'sixes', name:'Nur Sechser zählen'},
+  {id:'upper', name:'Gesamt oberer Teil', calc:true},
+  {id:'bonus', name:'Bonus ab 63 Punkten', bonus:true},
+  {id:'upperTotal', name:'Oberer Teil inklusive Bonus', calc:true, strong:true},
+  {group:'Unterer Teil'},
+  {id:'threeKind', name:'Dreierpasch · alle Augen zählen'},
+  {id:'fourKind', name:'Viererpasch · alle Augen zählen'},
+  {id:'fullHouse', name:'Full House · 25 Punkte'},
+  {id:'smallStraight', name:'Kleine Straße · 30 Punkte'},
+  {id:'largeStraight', name:'Große Straße · 40 Punkte'},
+  {id:'kniffel', name:'Kniffel · 50 Punkte'},
+  {id:'chance', name:'Chance · alle Augen zählen'},
+  {id:'lower', name:'Gesamt unterer Teil', calc:true},
+  {id:'grand', name:'ENDSUMME', calc:true, strong:true}
+];
+
+const defaultPlayers = [
+  {name:'Spieler 1', scores:{}},
+  {name:'Spieler 2', scores:{}}
+];
+
+let players = defaultPlayers;
+let photoData = '';
+
+const $ = id => document.getElementById(id);
+
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem('kniffel-app-v1') || 'null');
+    if (d && Array.isArray(d.players) && d.players.length >= 2) {
+      players = d.players;
+      photoData = d.photo || '';
+    }
+  } catch(e) {}
+}
+
+function save() {
+  try {
+    localStorage.setItem('kniffel-app-v1', JSON.stringify({players, photo: photoData}));
+  } catch(e) {}
+}
+
+function val(p, id) {
+  const n = Number(p.scores[id]);
+  return Number.isFinite(n) ? Math.max(0, n) : 0;
+}
+
+function totals(p) {
+  const upper = ['ones','twos','threes','fours','fives','sixes']
+    .reduce((s,k) => s + val(p,k), 0);
+  const bonus = upper >= 63 ? 35 : 0;
+  const lower = ['threeKind','fourKind','fullHouse','smallStraight','largeStraight','kniffel','chance']
+    .reduce((s,k) => s + val(p,k), 0);
+  return {
+    upper,
+    bonus,
+    upperTotal: upper + bonus,
+    lower,
+    grand: upper + bonus + lower
+  };
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])
+  );
+}
+
+function render() {
+  // Spieler-Liste
+  $('players').innerHTML = '';
+  players.forEach((p, i) => {
+    const div = document.createElement('div');
+    div.className = 'player';
+    const inp = document.createElement('input');
+    inp.value = p.name;
+    inp.maxLength = 24;
+    inp.setAttribute('aria-label', 'Name Spieler ' + (i+1));
+    inp.addEventListener('input', () => {
+      p.name = inp.value || ('Spieler ' + (i+1));
+      save();
+      renderTableHead();
+      renderResults();
+    });
+    div.appendChild(inp);
+
+    if (players.length > 2) {
+      const b = document.createElement('button');
+      b.textContent = '✕';
+      b.title = 'Spieler entfernen';
+      b.onclick = () => {
+        if (confirm(p.name + ' entfernen?')) {
+          players.splice(i, 1);
+          save();
+          render();
+        }
+      };
+      div.appendChild(b);
+    }
+    $('players').appendChild(div);
+  });
+
+  $('playerCount').textContent = players.length + ' von 6 Spielern';
+  $('addPlayer').disabled = players.length >= 6;
+  $('addPlayer').style.opacity = players.length >= 6 ? '.45' : '1';
+
+  renderTableHead();
+  renderTableBody();
+  renderResults();
+
+  // Foto
+  $('photoPreview').src = photoData || '';
+  $('photoPreview').style.display = photoData ? 'block' : 'none';
+  $('removePhoto').style.display = photoData ? 'inline-block' : 'none';
+}
+
+function renderTableHead() {
+  $('tableHead').innerHTML =
+    '<tr><th>Kategorie</th>' +
+    players.map(p => '<th>' + escapeHtml(p.name || 'Spieler') + '</th>').join('') +
+    '</tr>';
+}
+
+function renderTableBody() {
+  const body = $('tableBody');
+  body.innerHTML = '';
+
+  categories.forEach(c => {
+    const tr = document.createElement('tr');
+
+    if (c.group) {
+      tr.className = 'group';
+      tr.innerHTML = '<td colspan="' + (players.length + 1) + '">' + c.group + '</td>';
+      body.appendChild(tr);
+      return;
+    }
+
+    if (c.calc || c.bonus) {
+      tr.className = c.strong ? 'total-row' : '';
+      tr.innerHTML = '<td>' + c.name + '</td>' +
+        players.map(p => {
+          const t = totals(p);
+          const n = c.bonus ? t.bonus : t[c.id];
+          return '<td class="calculated">' + n + '</td>';
+        }).join('');
+    } else {
+      const label = document.createElement('td');
+      label.textContent = c.name;
+      tr.appendChild(label);
+
+      players.forEach(p => {
+        const td = document.createElement('td');
+        const input = document.createElement('input');
+        input.className = 'score';
+        input.type = 'number';
+        input.inputMode = 'numeric';
+        input.min = '0';
+        input.max = '999';
+        input.step = '1';
+        input.placeholder = '–';
+        input.value = p.scores[c.id] ?? '';
+        input.setAttribute('aria-label', c.name + ' ' + p.name);
+
+        input.addEventListener('input', () => {
+          p.scores[c.id] = input.value === ''
+            ? ''
+            : Math.max(0, Math.floor(Number(input.value) || 0));
+          save();
+          renderTableBody();
+          renderResults();
+        });
+
+        td.appendChild(input);
+        tr.appendChild(td);
+      });
+    }
+    body.appendChild(tr);
+  });
+}
+
+function renderResults() {
+  const scores = players.map(p => ({name: p.name || 'Spieler', ...totals(p)}));
+  const max = Math.max(...scores.map(x => x.grand));
+
+  $('results').innerHTML =
+    '<div class="table-wrap"><table>' +
+    '<thead><tr><th>Spieler</th><th>Oberer Teil</th><th>Bonus</th><th>Unterer Teil</th><th>Endsumme</th></tr></thead>' +
+    '<tbody>' +
+    scores.map(s =>
+      '<tr><td>' + escapeHtml(s.name) + '</td>' +
+      '<td>' + s.upper + '</td><td>' + s.bonus + '</td><td>' + s.lower + '</td>' +
+      '<td class="calculated">' + s.grand + '</td></tr>'
+    ).join('') +
+    '</tbody></table></div>' +
+    '<p style="margin:12px 0 0">' +
+    (scores.every(s => s.grand === 0)
+      ? 'Noch keine Punkte eingetragen.'
+      : scores.filter(s => s.grand === max && max > 0)
+          .map(s => '<span class="winner">🏆 ' + escapeHtml(s.name) + '</span>')
+          .join(' · ') + ' gewinnt mit ' + max + ' Punkten!') +
+    '</p>';
+}
+
+// Events
+$('addPlayer').onclick = () => {
+  if (players.length < 6) {
+    players.push({name: 'Spieler ' + (players.length + 1), scores: {}});
+    save();
+    render();
+  }
+};
+
+$('photoInput').onchange = e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    photoData = reader.result;
+    save();
+    render();
+  };
+  reader.readAsDataURL(f);
+};
+
+$('removePhoto').onclick = () => {
+  photoData = '';
+  save();
+  render();
+};
+
+$('resetBtn').onclick = () => {
+  if (confirm('Wirklich ein neues Spiel beginnen?\nAlle Punkte und das Foto werden gelöscht.')) {
+    players = players.map((p, i) => ({
+      name: p.name || ('Spieler ' + (i + 1)),
+      scores: {}
+    }));
+    photoData = '';
+    save();
+    render();
+  }
+};
+
+$('exportBtn').onclick = () => {
+  const rows = [
+    ['Kategorie', ...players.map(p => p.name)],
+    ...categories.filter(c => c.id).map(c => [
+      c.name,
+      ...players.map(p => {
+        const t = totals(p);
+        return c.calc ? t[c.id] : c.bonus ? t.bonus : (p.scores[c.id] ?? 0);
+      })
+    ])
+  ];
+  const csv = rows.map(r =>
+    r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(';')
+  ).join('\r\n');
+
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], {type: 'text/csv;charset=utf-8'}));
+  a.download = 'kniffel-ergebnis.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+
+// Start
+load();
+render();
+</script>
+</body>
+</html>
